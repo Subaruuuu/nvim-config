@@ -1,21 +1,9 @@
+-- NvChad now owns the statusline, the buffer line, the dashboard and the theme:
+--   lualine.nvim      -> NvChad statusline   (chadrc.lua: M.ui.statusline)
+--   bufferline.nvim   -> NvChad tabufline    (chadrc.lua: M.ui.tabufline)
+--   alpha-nvim        -> NvChad nvdash       (chadrc.lua: M.nvdash, same header/buttons)
+--   tokyonight.nvim   -> base46 "tokyonight" (chadrc.lua: M.base46)
 return {
-  -- editor 下方的狀態欄
-    {
-        "nvim-lualine/lualine.nvim",
-        lazy = false,
-        dependencies = {
-            "nvim-tree/nvim-web-devicons"
-        },
-        opts = {
-            -- NOTE: lualine reads the theme from `options.theme`. A top-level
-            -- `theme` key is silently ignored.
-            options = {
-                theme = "tokyonight",
-                -- theme = "catppuccin",
-            },
-        },
-    },
-
   -- editor 上方檔案的 directory 順序
     {
         "utilyre/barbecue.nvim",
@@ -26,31 +14,14 @@ return {
             "nvim-tree/nvim-web-devicons",
         },
         opts = {
-            theme = "tokyonight",
-            -- theme = "catppuccin",
+            -- "tokyonight" here meant barbecue's theme that reads tokyonight.nvim's
+            -- palette, which is gone. "auto" follows the active (base46) highlights.
+            theme = "auto",
         },
     },
 
-    {
-        'akinsho/bufferline.nvim',
-        event = "VeryLazy",
-        version = "*",
-        dependencies = {
-            'nvim-tree/nvim-web-devicons',
-        },
-        config = function()
-            require("bufferline").setup()
-            vim.opt.termguicolors = true
-        end
-    },
-  -- {
-  --   "lukas-reineke/indent-blankline.nvim",
-  -- event = "VeryLazy",
-  --   main = "ibl",
-  --   ---@module "ibl"
-  --   ---@type ibl.config
-  --   opts = {},
-  -- },
+  -- NvChad ships its own gitsigns spec (signs + base46 highlights); this table
+  -- is merged on top of it.
     {
         "lewis6991/gitsigns.nvim",
         event = "VeryLazy",
@@ -64,89 +35,36 @@ return {
                 virt_text_priority = 100,
                 use_focus = true,
             },
+            -- Hunk keymaps, the VSCode "gutter" actions. `<leader>g` is free in NvChad
+            -- apart from `<leader>gt` (Telescope git_status).
+            on_attach = function(bufnr)
+                local gs = require("gitsigns")
+                local function map(mode, lhs, rhs, desc)
+                    vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = "git " .. desc })
+                end
+                map("n", "]h", function() gs.nav_hunk("next") end, "next hunk")
+                map("n", "[h", function() gs.nav_hunk("prev") end, "prev hunk")
+                map("n", "<leader>gs", gs.stage_hunk, "stage hunk")
+                map("v", "<leader>gs", function()
+                    gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
+                end, "stage selected lines")
+                map("n", "<leader>gr", gs.reset_hunk, "revert hunk")
+                map("v", "<leader>gr", function()
+                    gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
+                end, "revert selected lines")
+                map("n", "<leader>gS", gs.stage_buffer, "stage file")
+                map("n", "<leader>gp", gs.preview_hunk, "peek hunk")
+                map("n", "<leader>gb", function() gs.blame_line({ full = true }) end, "blame line")
+            end,
         },
     },
     {
         "RRethy/vim-illuminate",
         event = "VeryLazy",
         config = function()
-            require('illuminate').configure()
-        end
-    },
-    {
-        "goolord/alpha-nvim",
-        dependencies = {
-            -- 'echasnovski/mini.icons',
-            'nvim-tree/nvim-web-devicons',
-        },
-        config = function ()
-            local status_ok, alpha = pcall(require, "alpha")
-
-            if not status_ok then
-                return
-            end
-
-            local plugins_count = require("lazy").stats().count
-
-            local dashboard = require("alpha.themes.dashboard")
-
-            dashboard.section.header.val = {
-            "                      *((##*                                                      ",
-            "                  /###%%#%&&&%,                           .%((//(/.              ",
-            "                  #%%&&&&@@@@@@@*                        #%#&%@&%%##%%            ",
-            "                 &&&@@@@@@@@@@@@@   .**(/(,*,/,*,       &@@@@@@@@@&&%%%*          ",
-            "                 @@@@@@@@@@&@*                         %@@@@@@@@@@@@&&&&          ",
-            "                  @@@@%/,               ,                 /@&%@@@@@@@&&&*         ",
-            "                   &@,                 .                      /%@@@@@@@&.         ",
-            "                .(..                  ,                         *#@@@@@#          ",
-            "              .(                                                 .@@@@*           ",
-            "              #                                                    (              ",
-            "             ,             *%@%             .@@@@&*                 ,             ",
-            "          *            /@@@@@@&            @@@@@@@@&                .*           ",
-            "          ,            @@@@@@@@,   ...  .   .@@@@@@@@@                 /          ",
-            "          /           @@@@@@/                  *&@@@@@&                           ",
-            "         /           ,@&@@@.    %@@@@@@@@@,     .#@@@&&                 ,         ",
-            "         #            (%%%/    *@@@@@@@@@%*      *&%#(*                 /         ",
-            "         *        .     .           /                   , .,.                     ",
-            "          .                /                     *                      *         ",
-            "          *                #.    ./%,%/.      ,%                       /..        ",
-            "          .,                                                        ,,*  *        ",
-            "            %*                                 (%%#%%(,          *&*..    ,       ",
-            "           ,/**#@%,**         ........ ...    #&&&@&&&%%%&(,#@@@@@&##%(%%#,,.     ",
-            "          .%@@@@@@@@@@@@@@@@@@@@@@@&@@@@@@@@@(@@@@@@&&@@%&%%&&&#@@@@@@@@&&&%(,    ",
-            "          (%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@.@@@@@@@@@@@@@@@&&%&@%&@@@@@@@@@%#,   ",
-            "        *&@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@/@@@@@@@@@@@@@@@@@@@@&%&&*&@@@@@@&&#.  ",
-            "        &@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@/@@@@@@@@@@@@@@@@@@@@@&@@@&&(@@@@@@&%* ",
-            "      .#@@@@@@@@@@@@@@@@@@@@@@@@@@@&@@@%@@@(@@@@@@@@@@@@@@@@@@@@@@@@@&@@@@##@@@@#.",
-            "      /@@@@@@@@@@@%%&%@&##%&#%/(@(&#%%###%&%@/@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&/",
-            "     @@@@@@@@@@%((/((**,.,,,,*,,.,*.*.,*,,,,.. @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@/",
-            "    .@@@@@@@@@/.*   .                           @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@(",
-            }
-
-            dashboard.section.buttons.val = {
-                dashboard.button("n", "  New file", ":ene <BAR> startinsert <CR>"),
-                dashboard.button("f", "  Find file", ":Telescope find_files <CR>"),
-                dashboard.button("t", "  Find text", ":Telescope live_grep <CR>"),
-                dashboard.button("m", "  BookMarks", ":Telescope marks <CR>"),
-                dashboard.button("e", "  Extensions ", ":e ~/.config/nvim/lua/plugins<CR>"),
-                dashboard.button("r", "  Recently used files", ":Telescope oldfiles <CR>"),
-                dashboard.button("c", "  Configuration", ":e ~/.config/nvim/lua/settings/init.lua<CR>"),
-                dashboard.button("q", "  Quit Neovim", ":qa<CR>"),
-            }
-
-            dashboard.section.footer.val = {
-                "",
-                "--   ibearsNeovim Loaded " .. plugins_count .. " plugins    --",
-                "",
-            }
-
-            dashboard.section.footer.opts.hl = "Type"
-            dashboard.section.header.opts.hl = "Include"
-            dashboard.section.buttons.opts.hl = "Keyword"
-
-            dashboard.opts.opts.noautocmd = true
-            -- vim.cmd([[autocmd User AlphaReady echo 'ready']])
-            alpha.setup(dashboard.opts)
+            require('illuminate').configure({
+                filetypes_denylist = { "NvimTree", "ide_scm", "ide_debug", "dap-repl", "nvdash" },
+            })
         end
     },
 }

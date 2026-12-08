@@ -25,6 +25,8 @@ option.exrc = true
 -- Key mappings --
 local map = vim.keymap.set
 
-map("n", "<leader>bc", "<cmd>bd<CR>")
+-- NvChad maps `<leader>b` (new buffer); keeping `<leader>bc` would make every
+-- `<leader>b` wait for timeoutlen. NvChad keys win -> close buffer is `<leader>x`.
+-- map("n", "<leader>bc", "<cmd>bd<CR>")
 map("n", "<S-h>", "<cmd>bprevious<cr>")
 map("n", "<S-l>", "<cmd>bnext<cr>")

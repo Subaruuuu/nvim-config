@@ -1,0 +1,187 @@
+-- VSCode-like debugging on top of nvim-dap.
+--
+--   * "Run and Debug" sidebar  (panel.lua)   <leader>dd / :IdeDebug
+--   * floating toolbar         (toolbar.lua) shown while a session runs
+--   * Debug Console            nvim-dap's REPL at the bottom
+--   * VSCode keys              F5 F6 F9 F10 F11 ⇧F5 ⇧F11 ⇧⌘F5
+--   * .vscode/launch.json      read automatically (same file VSCode uses)
+--
+-- Starting a session switches to the debug layout, exactly like VSCode does.
+local api = vim.api
+
+local M = {}
+local did_setup = false
+
+local panel = require("ide.debug.panel")
+local toolbar = require("ide.debug.toolbar")
+local configs = require("ide.debug.configs")
+
+M.opts = {
+	console_height = 12,
+	-- close the toolbar (always) and the console (if true) when the session ends
+	close_console_on_exit = false,
+}
+
+local function refresh()
+	panel.panel:schedule_render()
+	vim.schedule(toolbar.update)
+end
+
+--- Debug layout: sidebar + console, focus stays where it was.
+function M.open_layout()
+	local cur = api.nvim_get_current_win()
+	panel.panel:open()
+	local ok, repl = pcall(require, "dap.repl")
+	if ok then
+		pcall(repl.open, { height = M.opts.console_height }, "botright split")
+	end
+	if api.nvim_win_is_valid(cur) then
+		api.nvim_set_current_win(cur)
+	end
+	refresh()
+end
+
+function M.toggle()
+	M.setup()
+	panel.panel:toggle()
+end
+
+--- F5: continue, or start the selected/picked configuration.
+function M.continue()
+	local dap = require("dap")
+	if dap.session() then
+		dap.continue()
+	else
+		configs.start(api.nvim_get_current_buf())
+	end
+end
+
+local function visual_text()
+	local s, e = vim.fn.getpos("v"), vim.fn.getpos(".")
+	local lines = vim.fn.getregion(s, e, { type = vim.fn.mode() })
+	return table.concat(lines, "\n")
+end
+
+function M.setup()
+	if did_setup then
+		return
+	end
+	did_setup = true
+
+	local dap = require("dap")
+	panel.setup()
+	toolbar.setup()
+
+	-- ── session events → views ────────────────────────────────────────────
+	local L = dap.listeners
+	L.after.event_initialized["ide"] = function(session)
+		panel.on_session_start(session)
+		vim.schedule(M.open_layout)
+	end
+	L.after.event_stopped["ide"] = function(_, body)
+		panel.on_stopped(body)
+		refresh()
+	end
+	for _, ev in ipairs({ "event_continued", "continue", "next", "stepIn", "stepOut", "stepBack", "reverseContinue" }) do
+		L.after[ev]["ide"] = function()
+			panel.invalidate()
+			refresh()
+		end
+	end
+	for _, ev in ipairs({ "scopes", "variables", "stackTrace", "threads", "event_thread", "setBreakpoints", "setExceptionBreakpoints", "pause" }) do
+		L.after[ev]["ide"] = refresh
+	end
+	local function ended()
+		vim.schedule(function()
+			if dap.session() then
+				return refresh() -- a parent/child session is still alive
+			end
+			toolbar.hide()
+			if M.opts.close_console_on_exit then
+				pcall(require("dap.repl").close)
+			end
+			panel.panel:schedule_render()
+		end)
+	end
+	L.after.event_terminated["ide"] = ended
+	L.after.event_exited["ide"] = ended
+	L.after.disconnect["ide"] = ended
+
+	-- Make VSCode launch.json files work unchanged:
+	--   "type": "node"                       -> js-debug's pwa-node adapter here
+	--   "processId": "${command:pickProcess}" -> nvim-dap's process picker
+	L.on_config["ide.vscode_compat"] = function(config)
+		local c = config
+		local function copy()
+			if c == config then
+				c = vim.deepcopy(config)
+			end
+		end
+		if c.type == "node" and dap.adapters["pwa-node"] and not dap.adapters.node then
+			copy()
+			c.type = "pwa-node"
+		end
+		if c.processId == "${command:pickProcess}" then
+			copy()
+			c.processId = require("dap.utils").pick_process
+		end
+		return c
+	end
+
+	-- ── keys ──────────────────────────────────────────────────────────────
+	local function map(lhs, fn, desc, mode)
+		vim.keymap.set(mode or "n", lhs, fn, { desc = "debug: " .. desc })
+	end
+	local function bp_changed(fn)
+		return function()
+			fn()
+			panel.panel:schedule_render()
+		end
+	end
+
+	-- VSCode function keys (shifted F-keys arrive as F13+ in many terminals)
+	map("<F5>", M.continue, "start / continue")
+	map("<F6>", dap.pause, "pause")
+	map("<F9>", bp_changed(dap.toggle_breakpoint), "toggle breakpoint")
+	map("<F10>", dap.step_over, "step over")
+	map("<F11>", dap.step_into, "step into")
+	map("<F12>", dap.step_out, "step out")
+	for _, lhs in ipairs({ "<S-F5>", "<F17>" }) do
+		map(lhs, dap.terminate, "stop")
+	end
+	for _, lhs in ipairs({ "<S-F11>", "<F23>" }) do
+		map(lhs, dap.step_out, "step out")
+	end
+	for _, lhs in ipairs({ "<C-S-F5>", "<D-S-F5>", "<F29>" }) do
+		map(lhs, dap.restart, "restart")
+	end
+
+	-- <leader>d… (your existing db/dB/dL/dr/dl/dh/dp/df stay in plugins/nvim/dap.lua)
+	map("<leader>dd", M.toggle, "Run and Debug panel")
+	map("<leader>dc", bp_changed(function()
+		vim.ui.input({ prompt = "Breakpoint condition: " }, function(c)
+			if c and c ~= "" then
+				dap.set_breakpoint(c)
+				panel.panel:schedule_render()
+			end
+		end)
+	end), "conditional breakpoint")
+	map("<leader>dC", dap.run_to_cursor, "run to cursor")
+	map("<leader>dx", dap.terminate, "stop")
+	map("<leader>dw", function()
+		panel.add_watch(vim.fn.expand("<cexpr>"))
+		panel.panel:open()
+	end, "add to watch")
+	map("<leader>dw", function()
+		panel.add_watch(visual_text())
+		vim.cmd("normal! \27")
+		panel.panel:open()
+	end, "add selection to watch", "v")
+	map("<leader>du", function()
+		require("dapui").toggle()
+	end, "toggle nvim-dap-ui (classic)")
+
+	api.nvim_create_user_command("IdeLaunchJson", configs.edit_launch_json, { desc = "Open/create .vscode/launch.json" })
+end
+
+return M

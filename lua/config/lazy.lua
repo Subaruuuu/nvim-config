@@ -21,23 +21,32 @@ end
 
 vim.opt.rtp:prepend(lazypath)
 
--- `mapleader` is already set by `require("settings")` in init.lua, which runs first.
+-- `mapleader` is already set in init.lua, which runs first.
 
 -- Which host are we in? vscode-neovim sets `vim.g.vscode`, plain terminal nvim does not.
--- The whole point of this branch: one config, the plugin set is picked at startup.
+--   NvChad          -> terminal Neovim only (imported first, so our specs override it)
 --   plugins/common/ -> loaded everywhere
---   plugins/nvim/   -> terminal Neovim only (LSP, cmp, DAP, telescope, UI chrome)
+--   plugins/nvim/   -> terminal Neovim only (LSP, cmp, DAP, telescope, IDE layer)
 --   plugins/vscode/ -> VSCode only
 local is_vscode = vim.g.vscode ~= nil
 
+local spec = {}
+if not is_vscode then
+    table.insert(spec, {
+        "NvChad/NvChad",
+        lazy = false,
+        branch = "v2.5",
+        import = "nvchad.plugins",
+    })
+end
+table.insert(spec, { import = "plugins.common" })
+table.insert(spec, is_vscode and { import = "plugins.vscode" } or { import = "plugins.nvim" })
+
 local plugins = {
-    spec = {
-        { import = "plugins.common" },
-        is_vscode and { import = "plugins.vscode" } or { import = "plugins.nvim" },
-    },
+    spec = spec,
     defaults = {
-        -- By default, only LazyVim plugins will be lazy-loaded. Your custom plugins will load during startup.
-        -- If you know what you're doing, you can set this to `true` to have all your custom plugins lazy-loaded by default.
+        -- Your plugins were written for eager loading; NvChad's own specs declare
+        -- their own event/cmd triggers, so they stay lazy regardless of this.
         lazy = false,
         -- It's recommended to leave version=false for now, since a lot the plugin that support versioning,
         -- have outdated releases, which may break your Neovim install.
@@ -47,7 +56,7 @@ local plugins = {
     -- colorscheme that will be used when installing plugins.
     -- Under VSCode no colorscheme plugin is installed, so fall back to a builtin one.
     install = {
-        colorscheme = is_vscode and { "habamax" } or { "tokyonight" },
+        colorscheme = is_vscode and { "habamax" } or { "nvchad" },
     },
 
     checker = {
@@ -55,6 +64,30 @@ local plugins = {
         notify = false,
     }, -- automatically check for plugin updates
 }
+
+if not is_vscode then
+    -- Same as the NvChad starter: icons for the :Lazy window and a few
+    -- runtime plugins NvChad replaces (netrw -> nvim-tree, etc.).
+    plugins.ui = {
+        icons = {
+            ft = "",
+            lazy = "󰂠 ",
+            loaded = "",
+            not_loaded = "",
+        },
+    }
+    plugins.performance = {
+        rtp = {
+            disabled_plugins = {
+                "2html_plugin", "tohtml", "getscript", "getscriptPlugin", "gzip",
+                "logipat", "netrw", "netrwPlugin", "netrwSettings", "netrwFileHandlers",
+                "tar", "tarPlugin", "rrhelper", "spellfile_plugin", "vimball",
+                "vimballPlugin", "zip", "zipPlugin", "tutor", "rplugin", "synmenu",
+                "optwin", "compiler", "bugreport",
+            },
+        },
+    }
+end
 
 -- Setup lazy.nvim
 require("lazy").setup(plugins)

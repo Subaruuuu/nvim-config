@@ -16,7 +16,9 @@ return {
 				},
 			},
 		},
-		config = function ()
+		-- `opts` already holds NvChad's cmp config (menu style, icons, base46
+		-- highlights); your sources/mappings are merged on top of it.
+		config = function (_, opts)
 			local has_words_before = function()
 				local unpack = unpack or table.unpack
 				local line, col = unpack(vim.api.nvim_win_get_cursor(0))
@@ -30,7 +32,7 @@ return {
 			local luasnip = require("luasnip")
 			local cmp = require("cmp")
 
-			cmp.setup({
+			local user = {
 				sources = cmp.config.sources {
 					{ name = "nvim_lsp" },
 					{ name = "path" },
@@ -71,7 +73,12 @@ return {
 				experimental = {
 					ghost_text = true,
 				}
-			})
+			}
+
+			local merged = vim.tbl_deep_extend("force", opts or {}, user)
+			-- Lists are merged index by index by tbl_deep_extend; keep your source list as-is.
+			merged.sources = user.sources
+			cmp.setup(merged)
 
 			cmp.setup.cmdline('/', {
 				mapping = cmp.mapping.preset.cmdline(),

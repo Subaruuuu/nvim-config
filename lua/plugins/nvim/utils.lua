@@ -31,23 +31,8 @@ return {
 		event = "VeryLazy",
 		config = true,
 	},
-	{
-		"nvim-neo-tree/neo-tree.nvim",
-		dependencies = {
-			"nvim-lua/plenary.nvim",
-			"nvim-tree/nvim-web-devicons", -- not strictly required, but recommended
-			"MunifTanjim/nui.nvim",
-		},
-		config = function()
-			require("neo-tree").setup({})
-			vim.keymap.set({"n", "v"},"<leader>e",[[<cmd>Neotree toggle<CR>]])
-			vim.keymap.set("n", "<leader>n",
-				function()
-					vim.cmd("wincmd h")        -- move cursor to the Neotree window
-				end, { desc = "Focus Neotree" })
-			vim.keymap.set("n", "<leader>l", "<C-w>p", { desc = "Go to previous window" })
-		end
-	},
+	-- neo-tree.nvim -> replaced by NvChad's nvim-tree (<C-n> toggle, <leader>e focus).
+	-- Its `<leader>l` (previous window) now lives in lua/mappings.lua.
 	{
 		"folke/which-key.nvim",
 		event = "VeryLazy",
@@ -61,7 +46,7 @@ return {
 				filter_rules = {
 					include_current_win = true,
 					bo = {
-						filetype = { "fidget", "neo-tree" },
+						filetype = { "fidget", "NvimTree", "ide_scm", "ide_debug" },
 						buftype = { 'terminal' },
 					}
 				}

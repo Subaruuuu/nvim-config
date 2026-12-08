@@ -14,7 +14,7 @@ return {
 		config = function()
 			require("neoconf").setup()
 			require("fidget").setup()
-			require("mason").setup()
+			-- mason.setup() is done by NvChad's mason spec (with its UI opts).
 
 			-- mason-lspcofig 2025/05/06 breaking change deprecated "handlers" and "setup_handlers"
 			-- use native "vim.lsp.config()" API or "automatic_enable" instead
@@ -47,13 +47,12 @@ return {
 					local map = vim.keymap.set
 					-- map("n", "gd", vim.lsp.buf.definition, opts "Go to definition")
 					-- map("n", "gi", vim.lsp.buf.implementation, opts "Go to implementation")
-					map("n", "gd", require "telescope.builtin".lsp_definitions, opts "Go to definition")
-					map("n", "gD", vim.lsp.buf.declaration, opts "Go to declaration")
+					-- gd / gD / <leader>ra(rename) come from NvChad's LspAttach (NvChad keys win).
 					map("n", "gi", require "telescope.builtin".lsp_implementations, opts "Go to implementation")
 					map("n", "gr", require "telescope.builtin".lsp_references, opts "Go to references")
 					map("n", "K", vim.lsp.buf.hover, opts "Hover info")
 					map("n", "<leader>da", require "telescope.builtin".diagnostics, opts "Diagnostics")
-					map("n", "<leader>rn", vim.lsp.buf.rename, opts "Rename")
+					-- <leader>rn is NvChad's "toggle relative number"; rename is <leader>ra.
 					map("n", "<leader>ca", vim.lsp.buf.code_action, opts "Code action")
 					map("n", "<leader>cf", function()
 						vim.lsp.buf.format { async = true }
