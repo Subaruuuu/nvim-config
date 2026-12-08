@@ -19,7 +19,7 @@ option.ignorecase = true
 option.smartcase = true
 
 -- Files & history --
-option.fileencoding = "utf-8"
+vim.opt_global.fileencoding = "utf-8" -- global only: the current buffer may be a nomodifiable one (e.g. lazy.nvim install window on first launch)
 option.swapfile = false
 option.backup = false
 option.undofile = true
