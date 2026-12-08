@@ -1,4 +1,5 @@
--- Settings that only apply when running inside VSCode via vscode-neovim.
+-- Keymaps that only apply when running inside VSCode via vscode-neovim
+-- (loaded from init.lua after lua/common/options.lua and lua/common/mappings.lua).
 -- Anything VSCode already owns (rendering, file tree, search, LSP UI) is delegated
 -- back to VSCode through `vscode.action`, so the terminal muscle memory still works.
 

@@ -8,12 +8,10 @@ return {
 			"neovim/nvim-lspconfig",
 			"folke/neoconf.nvim",
 			"folke/lazydev.nvim",
-			"j-hui/fidget.nvim",
 			"hrsh7th/cmp-nvim-lsp",
 		},
 		config = function()
 			require("neoconf").setup()
-			require("fidget").setup()
 			-- mason.setup() is done by NvChad's mason spec (with its UI opts).
 
 			-- mason-lspcofig 2025/05/06 breaking change deprecated "handlers" and "setup_handlers"

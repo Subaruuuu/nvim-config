@@ -1,7 +1,7 @@
 -- Launch configurations, VSCode-style.
 --
 -- Sources (via nvim-dap's providers, so the same list `:DapContinue` sees):
---   * dap.configurations[filetype]       -- lua/plugins/nvim/dap.lua
+--   * dap.configurations[filetype]       -- lua/plugins/dap.lua
 --   * ./.vscode/launch.json              -- the SAME file VSCode uses
 local M = {}
 

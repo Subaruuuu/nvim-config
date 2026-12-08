@@ -1,25 +1,7 @@
--- NvChad now owns the statusline, the buffer line, the dashboard and the theme:
---   lualine.nvim      -> NvChad statusline   (chadrc.lua: M.ui.statusline)
---   bufferline.nvim   -> NvChad tabufline    (chadrc.lua: M.ui.tabufline)
---   alpha-nvim        -> NvChad nvdash       (chadrc.lua: M.nvdash, same header/buttons)
---   tokyonight.nvim   -> base46 "tokyonight" (chadrc.lua: M.base46)
+-- NvChad owns the statusline, the buffer line, the dashboard and the theme,
+-- all left at their defaults (theme: chadrc.lua). Replaced/removed from the old
+-- config: lualine, bufferline, alpha, tokyonight.nvim, barbecue (winbar), fidget.
 return {
-  -- editor 上方檔案的 directory 順序
-    {
-        "utilyre/barbecue.nvim",
-        name = "barbecue",
-        version = "*",
-        dependencies = {
-            "SmiteshP/nvim-navic",
-            "nvim-tree/nvim-web-devicons",
-        },
-        opts = {
-            -- "tokyonight" here meant barbecue's theme that reads tokyonight.nvim's
-            -- palette, which is gone. "auto" follows the active (base46) highlights.
-            theme = "auto",
-        },
-    },
-
   -- NvChad ships its own gitsigns spec (signs + base46 highlights); this table
   -- is merged on top of it.
     {

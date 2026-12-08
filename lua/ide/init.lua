@@ -15,7 +15,7 @@ function M.setup()
 	require("ide.view").setup()
 	require("ide.scm").setup()
 
-	-- The debugger part needs nvim-dap; it is wired up from plugins/nvim/dap.lua
+	-- The debugger part needs nvim-dap; it is wired up from lua/plugins/dap.lua
 	-- once nvim-dap loads. The command works before that too.
 	vim.api.nvim_create_user_command("IdeDebug", function()
 		require("ide.debug").toggle()

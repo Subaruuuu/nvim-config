@@ -1,5 +1,5 @@
 -- Terminal-only utilities. Anything that also works under VSCode
--- (flash, accelerated-jk, autopairs, lastplace, mini.*) lives in `plugins/common/`.
+-- (flash, accelerated-jk, autopairs, lastplace, mini.*) lives in `lua/common/plugins/`.
 return {
 	{
 		"akinsho/toggleterm.nvim",
@@ -46,7 +46,7 @@ return {
 				filter_rules = {
 					include_current_win = true,
 					bo = {
-						filetype = { "fidget", "NvimTree", "ide_scm", "ide_debug" },
+						filetype = { "NvimTree", "ide_scm", "ide_debug" },
 						buftype = { 'terminal' },
 					}
 				}

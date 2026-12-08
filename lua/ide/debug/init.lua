@@ -156,7 +156,7 @@ function M.setup()
 		map(lhs, dap.restart, "restart")
 	end
 
-	-- <leader>d… (your existing db/dB/dL/dr/dl/dh/dp/df stay in plugins/nvim/dap.lua)
+	-- <leader>d… (your existing db/dB/dL/dr/dl/dh/dp/df stay in lua/plugins/dap.lua)
 	map("<leader>dd", M.toggle, "Run and Debug panel")
 	map("<leader>dc", bp_changed(function()
 		vim.ui.input({ prompt = "Breakpoint condition: " }, function(c)

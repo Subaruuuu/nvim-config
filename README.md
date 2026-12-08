@@ -58,34 +58,47 @@
 
 ## NOTE
 
-This branch (`nvchad`) is the `unified` config rebuilt on top of
-[NvChad v2.5](https://github.com/NvChad/NvChad), plus a VSCode-like IDE layer.
+This branch (`nvchad`) follows the [NvChad starter](https://github.com/NvChad/starter)
+layout on top of [NvChad v2.5](https://github.com/NvChad/NvChad): stock NvChad look
+(theme `everblush`), your options and keymaps, plus a VSCode-like IDE layer.
 It still detects its host at startup -- no branch switching required.
+
+```
+init.lua                 starter init + VSCode branch
+lua/chadrc.lua           NvChad UI / theme (<leader>th to try themes)
+lua/options.lua          nvchad.options -> common.options -> terminal options
+lua/mappings.lua         nvchad.mappings -> common.mappings -> terminal keys
+lua/autocmds.lua         nvchad.autocmds
+lua/configs/lazy.lua     lazy.nvim options
+lua/configs/dap.lua      helper module used by lua/plugins/dap.lua
+lua/plugins/*.lua        terminal plugins (merged over NvChad's own specs)
+lua/common/              shared by both hosts: options, mappings, plugins/
+lua/hosts/vscode.lua     VSCode-only keymaps (vscode.action ...)
+lua/ide/                 Source Control / Run and Debug sidebars
+```
 
 | | terminal `nvim` | VSCode + [vscode-neovim](https://github.com/vscode-neovim/vscode-neovim) |
 |---|---|---|
 | detected by | `vim.g.vscode == nil` | `vim.g.vscode` is set |
 | base | NvChad (`lua/chadrc.lua`) | none -- VSCode renders everything |
-| plugins | NvChad + `lua/plugins/common/` + `lua/plugins/nvim/` | `lua/plugins/common/` + `lua/plugins/vscode/` |
-| settings | `nvchad.options` -> `lua/settings/init.lua` + `nvim.lua` | `lua/settings/init.lua` + `vscode.lua` |
-| keymaps | `nvchad.mappings` -> `lua/mappings.lua` | `lua/settings/vscode.lua` |
+| plugins | NvChad + `lua/common/plugins/` + `lua/plugins/` | `lua/common/plugins/` |
+| options | `lua/options.lua` (includes `lua/common/options.lua`) | `lua/common/options.lua` |
+| keymaps | `lua/mappings.lua` (includes `lua/common/mappings.lua`) | `lua/common/mappings.lua` + `lua/hosts/vscode.lua` |
 | IDE | `lua/ide/` (Source Control, Run and Debug) | VSCode's own views, same keys |
 
-Load order in the terminal (later wins): NvChad options -> your `settings` ->
-NvChad mappings -> `lua/mappings.lua`. So your options override NvChad's, and on a
-keymap conflict NvChad's key wins.
+Your options override NvChad's (relativenumber, wrap, tabstop=4, ...). Keymaps that
+clashed with NvChad's were dropped in NvChad's favour: close buffer is `<leader>x`,
+fuzzy find in buffer `<leader>fz`, LSP rename `<leader>ra`.
 
-Where to add things:
+`clipboard=unnamedplus` comes from NvChad. To make only `<leader>y` use the system
+clipboard again, uncomment `option.clipboard = ""` at the end of `lua/options.lua`.
 
-- **both hosts** -> `lua/plugins/common/` (flash, treesitter, accelerated-jk, mini.*)
-- **terminal only** -> `lua/plugins/nvim/` (LSP, cmp, DAP, telescope, ...)
-- **VSCode only** -> `lua/plugins/vscode/`
-- **NvChad UI / theme / dashboard** -> `lua/chadrc.lua` (`<leader>th` to try themes)
+`lua/chadrc.lua` changes are compiled into base46's cache; `init.lua` rebuilds that
+cache on startup whenever `chadrc.lua` is newer than it (e.g. after `git pull`).
 
-Note that lazy.nvim's `import` only picks up `*.lua` directly inside the imported
-directory plus subdirectories that contain an `init.lua`. That is why
-`lua/plugins/nvim/dap/custom.lua` is a plain helper module and not treated as a
-plugin spec -- don't add an `init.lua` next to it.
+lazy.nvim's `import` only picks up `*.lua` directly inside the imported directory
+plus subdirectories that contain an `init.lua`, so keep helper modules out of
+`lua/plugins/` (they go in `lua/configs/`).
 
 ### IDE layer (terminal only)
 

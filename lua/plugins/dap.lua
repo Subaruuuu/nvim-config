@@ -99,7 +99,7 @@ return {
 				}
 			end
 
-			local custom = require("plugins.nvim.dap.custom")
+			local custom = require("configs.dap")
 
 			vim.api.nvim_create_user_command("DapAutoAttach", custom.auto_attach_node_process, {})
 
