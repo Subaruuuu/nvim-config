@@ -2,7 +2,12 @@ return {
 	{
 		"mason-org/mason-lspconfig.nvim",
 		cmd = { "Mason", "Neoconf" },
-		event = { "BufReadPost", "BufNewFile" },
+		-- Same trigger as NvChad's own nvim-lspconfig spec. Loading this plugin chain
+		-- (mason, lspconfig, neoconf, ...) from inside BufReadPost aborted the rest of
+		-- that event in the TUI, so the first file opened after startup got no
+		-- filetype (no highlighting, empty 'commentstring'). FilePost fires once the
+		-- file has been read; LSP still attaches to it (vim.lsp.enable re-runs FileType).
+		event = "User FilePost",
 		dependencies = {
 			"mason-org/mason.nvim",
 			"neovim/nvim-lspconfig",
