@@ -16,6 +16,9 @@ M.base46 = {
 	-- Per-theme fixes are added below (see `theme_fixes`).
 	hl_override = {},
 
+	-- extra base46 integrations to compile (rainbow-delimiters bracket colours)
+	integrations = { "rainbowdelimiters" },
+
 	hl_add = {
 		-- Flash's backdrop links to Comment by default; keep it dim so labels
 		-- still stand out now that comments are brighter.

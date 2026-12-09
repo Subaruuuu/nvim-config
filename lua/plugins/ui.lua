@@ -49,4 +49,29 @@ return {
             })
         end
     },
+    {
+        -- Bracket pair colours by nesting level, like VSCode's bracket pair
+        -- colorization. Uses the treesitter parse that highlighting already does.
+        -- Colours: base46 "rainbowdelimiters" integration (chadrc.lua), set to
+        -- VSCode's gold / orchid / blue in lua/themes/cobalt2.lua.
+        "HiPhish/rainbow-delimiters.nvim",
+        init = function()
+            vim.g.rainbow_delimiters = {
+                strategy = {
+                    -- whole buffer normally; only around the cursor in huge files
+                    [""] = function(bufnr)
+                        if vim.api.nvim_buf_line_count(bufnr) > 10000 then
+                            return require("rainbow-delimiters").strategy["local"]
+                        end
+                        return require("rainbow-delimiters").strategy["global"]
+                    end,
+                },
+                -- 3 levels, then repeat -- same cycle as VSCode
+                highlight = { "RainbowDelimiterYellow", "RainbowDelimiterViolet", "RainbowDelimiterBlue" },
+            }
+        end,
+        config = function()
+            pcall(dofile, vim.g.base46_cache .. "rainbowdelimiters")
+        end,
+    },
 }

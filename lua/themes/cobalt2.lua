@@ -76,6 +76,12 @@ M.polish_hl = {
     NvimTreeWinSeparator = { fg = "#15232d", bg = "#061a29" }, -- visible edge, like VSCode
     NvimTreeCursorLine = { bg = "#0d3a58" }, -- selected file
   },
+  -- VSCode's default bracket pair colours (editorBracketHighlight.foreground1-3)
+  rainbowdelimiters = {
+    RainbowDelimiterYellow = { fg = "#ffd700" },
+    RainbowDelimiterViolet = { fg = "#da70d6" },
+    RainbowDelimiterBlue = { fg = "#179fff" },
+  },
   treesitter = {
     ["@comment"] = { fg = "#00b4ff", italic = true },
     ["@keyword.function"] = { fg = "#fb94ff" }, -- function
