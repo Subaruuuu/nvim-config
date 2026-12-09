@@ -10,14 +10,11 @@
 local M = {}
 
 M.base46 = {
-	theme = "everblush",
+	-- lua/themes/cobalt2.lua (own theme). Switch any time with <leader>th.
+	theme = "cobalt2",
 
-	-- everblush comments (grey_fg #464d50) are 2.0:1 against the background.
-	-- #7a8285 is ~4.5:1: readable, still dimmer than code (5.9:1 and up).
-	hl_override = {
-		Comment = { fg = "#7a8285" },
-		["@comment"] = { fg = "#7a8285" },
-	},
+	-- Per-theme fixes are added below (see `theme_fixes`).
+	hl_override = {},
 
 	hl_add = {
 		-- Flash's backdrop links to Comment by default; keep it dim so labels
@@ -47,5 +44,19 @@ M.base46 = {
 		IdeToolbarGo = { fg = "green", bg = "one_bg2", bold = true },
 	},
 }
+
+-- Highlight fixes that only make sense for one theme. hl_override applies to
+-- every theme, so without this the everblush comment fix would also grey out
+-- cobalt2's blue comments. (After switching themes with <leader>th, restart
+-- nvim for these to follow.)
+local theme_fixes = {
+	-- everblush comments (grey_fg #464d50) are 2.0:1 against the background.
+	-- #7a8285 is ~4.5:1: readable, still dimmer than code (5.9:1 and up).
+	everblush = {
+		Comment = { fg = "#7a8285" },
+		["@comment"] = { fg = "#7a8285" },
+	},
+}
+M.base46.hl_override = vim.tbl_extend("force", M.base46.hl_override, theme_fixes[M.base46.theme] or {})
 
 return M

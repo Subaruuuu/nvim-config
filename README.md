@@ -60,12 +60,13 @@
 
 This branch (`nvchad`) follows the [NvChad starter](https://github.com/NvChad/starter)
 layout on top of [NvChad v2.5](https://github.com/NvChad/NvChad): stock NvChad look
-(theme `everblush`), your options and keymaps, plus a VSCode-like IDE layer.
+(theme `cobalt2`, our own: `lua/themes/cobalt2.lua`), your options and keymaps, plus a VSCode-like IDE layer.
 It still detects its host at startup -- no branch switching required.
 
 ```
 init.lua                 starter init + VSCode branch
 lua/chadrc.lua           NvChad UI / theme (<leader>th to try themes)
+lua/themes/cobalt2.lua   own base46 theme (Cobalt2-like); any file here is a theme
 lua/options.lua          nvchad.options -> common.options -> terminal options
 lua/mappings.lua         nvchad.mappings -> common.mappings -> terminal keys
 lua/autocmds.lua         nvchad.autocmds

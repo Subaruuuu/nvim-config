@@ -50,15 +50,27 @@ require("lazy").setup({
 }, lazy_config)
 
 -- base46 compiles the theme into a cache on install and when chadrc.lua is
--- saved inside nvim. Changing chadrc.lua any other way (git checkout/pull, another
--- editor) leaves the old theme cached, so rebuild when chadrc.lua is newer.
+-- saved inside nvim. Changing chadrc.lua or lua/themes/*.lua any other way
+-- (git checkout/pull, another editor) would leave the old theme cached, so the
+-- cache carries a stamp of what it was built from and is rebuilt when that changes.
 do
-  local cache = vim.uv.fs_stat(vim.g.base46_cache .. "defaults")
-  local chadrc = vim.uv.fs_stat(vim.fn.stdpath "config" .. "/lua/chadrc.lua")
-  if cache and chadrc and chadrc.mtime.sec > cache.mtime.sec then
-    pcall(function()
+  local config = vim.fn.stdpath "config"
+  local parts = { config }
+  for _, f in ipairs(vim.list_extend({ config .. "/lua/chadrc.lua" }, vim.fn.glob(config .. "/lua/themes/*.lua", true, true))) do
+    local st = vim.uv.fs_stat(f)
+    parts[#parts + 1] = f .. "@" .. (st and (st.mtime.sec .. "." .. st.mtime.nsec) or "-")
+  end
+  local stamp = table.concat(parts, "\n")
+  local stamp_file = vim.g.base46_cache .. ".stamp"
+  local built = vim.uv.fs_stat(vim.g.base46_cache .. "defaults")
+  local old = vim.uv.fs_stat(stamp_file) and table.concat(vim.fn.readfile(stamp_file), "\n") or nil
+  if built and old ~= stamp then
+    local ok = pcall(function()
       require("base46").load_all_highlights()
     end)
+    if ok then
+      vim.fn.writefile(vim.split(stamp, "\n"), stamp_file)
+    end
   end
 end
 
