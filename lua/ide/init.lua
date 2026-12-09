@@ -14,6 +14,7 @@ function M.setup()
 
 	require("ide.view").setup()
 	require("ide.scm").setup()
+	require("ide.breadcrumbs").setup() -- path > to > file.js above each file window
 
 	-- The debugger part needs nvim-dap; it is wired up from lua/plugins/dap.lua
 	-- once nvim-dap loads. The command works before that too.

@@ -113,6 +113,9 @@ plus subdirectories that contain an `init.lua`, so keep helper modules out of
   protocol, e.g. Ghostty, kitty, WezTerm; iTerm2: *Report keys using CSI u*);
   `<C-\>` works everywhere. In the terminal, `<C-x>` = normal mode, then
   `<C-h/j/k/l>` or any `<leader>` key.
+- **Breadcrumbs** (`lua/ide/breadcrumbs.lua`): `server > lib > stats >  aggregate.js`
+  above each file window, like VSCode; `●` when modified, leading folders become
+  `…` when the window is narrow.
 - **Go to definition** (`gd`, `gD`, `<leader>D`): one distinct result jumps, several
   open a telescope picker instead of the bottom "LSP locations" quickfix window.
   `q` closes any quickfix / location list.

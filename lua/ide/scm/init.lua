@@ -620,10 +620,18 @@ function M.setup()
 		callback = function(args)
 			local w = tonumber(args.match)
 			if w and vim.w[w].ide_panel == "scm" then
+				-- Only the message box of the tab the list was closed in. (Closing a
+				-- diff tab closes its list too; the current tab's box must stay.)
+				local tab = api.nvim_win_get_tabpage(w)
 				vim.schedule(function()
-					local mw = msg_win()
-					if mw and #api.nvim_tabpage_list_wins(0) > 1 then
-						pcall(api.nvim_win_close, mw, true)
+					if not api.nvim_tabpage_is_valid(tab) then
+						return -- the whole tab is gone, and its box with it
+					end
+					local wins = api.nvim_tabpage_list_wins(tab)
+					for _, mw in ipairs(wins) do
+						if vim.w[mw].ide_panel == "scm_msg" and #wins > 1 then
+							pcall(api.nvim_win_close, mw, true)
+						end
 					end
 				end)
 			end

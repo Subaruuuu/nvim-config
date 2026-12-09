@@ -68,6 +68,7 @@ M.polish_hl = {
     Visual = { bg = "#0d3a58" },
     CursorLine = { bg = "#1f4662" },
     WinSeparator = { fg = "#15232d" },
+    IdeCrumb = { fg = "#888d91" }, -- breadcrumbs (lua/ide/breadcrumbs.lua), VSCode's colour
   },
   syntax = {
     Comment = { fg = "#00b4ff", italic = true },
