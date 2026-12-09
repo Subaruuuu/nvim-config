@@ -13,6 +13,12 @@ M.base46 = {
 	theme = "everblush",
 
 	hl_add = {
+		-- flash.nvim links Label -> Substitute and Match -> Search, which are the
+		-- same yellow in everblush, so a label was indistinguishable from the match
+		-- it sits on. Pink label on a muted match keeps them apart.
+		FlashLabel = { fg = "black", bg = "pink", bold = true },
+		FlashMatch = { fg = "white", bg = "one_bg3" },
+
 		-- Only used by the IDE layer (lua/ide): sidebar section headers, toolbar, etc.
 		IdeTitle = { fg = "blue", bold = true },
 		IdeSection = { fg = "white", bold = true },
