@@ -112,6 +112,13 @@ plus subdirectories that contain an `init.lua`, so keep helper modules out of
   protocol, e.g. Ghostty, kitty, WezTerm; iTerm2: *Report keys using CSI u*);
   `<C-\>` works everywhere. In the terminal, `<C-x>` = normal mode, then
   `<C-h/j/k/l>` or any `<leader>` key.
+- **Go to definition** (`gd`, `gD`, `<leader>D`): one distinct result jumps, several
+  open a telescope picker instead of the bottom "LSP locations" quickfix window.
+  `q` closes any quickfix / location list.
+- **Jump between windows**: `<C-w>p` labels every other window (editors, nvim-tree,
+  Source Control / Run and Debug, terminals) -- press its letter. With only one
+  other window it jumps straight there. Also `<C-h/j/k/l>`, `<leader>l` (previous
+  window), `<C-w>w` (cycle).
 - **Command-line menu**: `<Tab>`/`<S-Tab>`, `<C-n>`/`<C-p>`, `<Down>`/`<Up>`,
   `<C-j>`/`<C-k>`.
 - **`jk`** leaves insert mode. Under VSCode add to settings.json:

@@ -38,12 +38,17 @@ return {
 	{
 		"s1n7ax/nvim-window-picker",
 		config = function()
+			-- <C-w>p: every other window gets a letter, press it to jump there --
+			-- editors, nvim-tree, Source Control / Run and Debug, terminals alike.
+			-- With just one other window it jumps straight there (autoselect_one).
+			-- The plugin's defaults hide nvim-tree and terminals; empty lists keep them.
 			require("window-picker").setup({
 				filter_rules = {
-					include_current_win = true,
+					include_current_win = false,
+					autoselect_one = true,
 					bo = {
-						filetype = { "NvimTree", "ide_scm", "ide_debug" },
-						buftype = { 'terminal' },
+						filetype = { "notify", "fidget" },
+						buftype = {},
 					}
 				}
 			})
@@ -52,7 +57,8 @@ return {
 				function()
 					local window_number = require('window-picker').pick_window()
 					if window_number then vim.api.nvim_set_current_win(window_number) end
-				end
+				end,
+				{ desc = "window pick (jump by letter)" }
 			)
 		end
 	},

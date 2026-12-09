@@ -48,7 +48,13 @@ return {
 					local map = vim.keymap.set
 					-- map("n", "gd", vim.lsp.buf.definition, opts "Go to definition")
 					-- map("n", "gi", vim.lsp.buf.implementation, opts "Go to implementation")
-					-- gd / gD / <leader>ra(rename) come from NvChad's LspAttach (NvChad keys win).
+					-- Same keys as NvChad (gd / gD / <leader>D), but one distinct result jumps
+					-- and several open a telescope picker instead of the bottom quickfix
+					-- "LSP locations" window (lua/configs/lsp.lua). <leader>ra = rename (NvChad).
+					local lsp_goto = require("configs.lsp")
+					map("n", "gd", lsp_goto.definition, opts "Go to definition")
+					map("n", "gD", lsp_goto.declaration, opts "Go to declaration")
+					map("n", "<leader>D", lsp_goto.type_definition, opts "Go to type definition")
 					map("n", "gi", require "telescope.builtin".lsp_implementations, opts "Go to implementation")
 					map("n", "gr", require "telescope.builtin".lsp_references, opts "Go to references")
 					-- K (hover) is a Neovim default since 0.10.
