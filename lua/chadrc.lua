@@ -12,7 +12,17 @@ local M = {}
 M.base46 = {
 	theme = "everblush",
 
+	-- everblush comments (grey_fg #464d50) are 2.0:1 against the background.
+	-- #7a8285 is ~4.5:1: readable, still dimmer than code (5.9:1 and up).
+	hl_override = {
+		Comment = { fg = "#7a8285" },
+		["@comment"] = { fg = "#7a8285" },
+	},
+
 	hl_add = {
+		-- Flash's backdrop links to Comment by default; keep it dim so labels
+		-- still stand out now that comments are brighter.
+		FlashBackdrop = { fg = "grey_fg" },
 		-- flash.nvim links Label -> Substitute and Match -> Search, which are the
 		-- same yellow in everblush, so a label was indistinguishable from the match
 		-- it sits on. Pink label on a muted match keeps them apart.
