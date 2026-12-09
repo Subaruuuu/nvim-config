@@ -65,6 +65,18 @@ M.polish_hl = {
     Comment = { fg = "#0088ff", italic = true },
     Visual = { bg = "#0050a4" },
     CursorLine = { bg = "#1f4662" },
+    WinSeparator = { fg = "#2a5878" }, -- same line between editor splits
+  },
+  -- Sidebars (nvim-tree, and the Source Control / Run and Debug panels, which
+  -- borrow nvim-tree's groups) share the editor background instead of NvChad's
+  -- darker one, so a visible separator line marks the edge. To go back to the
+  -- darker sidebar, delete this `nvimtree` table and the WinSeparator line above.
+  nvimtree = {
+    NvimTreeNormal = { bg = "#193549" },
+    NvimTreeNormalNC = { bg = "#193549" },
+    NvimTreeEndOfBuffer = { fg = "#193549" },
+    NvimTreeWinSeparator = { fg = "#2a5878", bg = "#193549" },
+    NvimTreeCursorLine = { bg = "#1f4662" },
   },
   syntax = {
     Comment = { fg = "#0088ff", italic = true },
