@@ -34,6 +34,15 @@ return {
 	-- neo-tree.nvim -> replaced by NvChad's nvim-tree (<C-n> toggle, <leader>e focus).
 	-- Its `<leader>l` (previous window) now lives in lua/mappings.lua.
 	{
+		"nvim-tree/nvim-tree.lua",
+		-- Merged over NvChad's nvim-tree opts. Like VSCode's explorer, show
+		-- git-ignored files (node_modules, dist, .env ...); NvChad's
+		-- highlight_git dims them. `I` toggles them, `H` toggles dotfiles.
+		opts = {
+			filters = { git_ignored = false },
+		},
+	},
+	{
 		"folke/which-key.nvim",
 		event = "VeryLazy",
 		config = true,
