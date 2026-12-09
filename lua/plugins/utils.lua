@@ -5,11 +5,9 @@ return {
 	-- (<A-i> float, <A-h> horizontal, <A-v> vertical, <leader>pt pick).
 	{
 		"folke/persistence.nvim",
+		-- Auto-restores the project's session on `nvim` / `nvim .` (lua/configs/session.lua).
 		config = function()
-			require("persistence").setup()
-			vim.keymap.set("n","<leader>qs", [[<cmd>lua require("persistence").load()<cr>]])
-			vim.keymap.set("n","<leader>ql", [[<cmd>lua require("persistence").load({ last = true})<cr>]])
-			vim.keymap.set("n","<leader>qd", [[<cmd>lua require("persistence").stop()<cr>]])
+			require("configs.session").setup()
 		end
 	},
 	{

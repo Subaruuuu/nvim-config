@@ -1,7 +1,8 @@
 return {
 	{
 		"hrsh7th/nvim-cmp",
-		event = { "BufReadPost", "BufNewFile" },
+		-- CmdlineEnter: the `:` / `/` completion menu below must exist even before any file is opened.
+		event = { "BufReadPost", "BufNewFile", "CmdlineEnter" },
 		dependencies = {
 			"hrsh7th/cmp-nvim-lsp",
 			-- "hrsh7th/cmp-nvim-lua",
@@ -81,15 +82,36 @@ return {
 			merged.sources = user.sources
 			cmp.setup(merged)
 
+			-- Command-line menu: besides <Tab>/<S-Tab> and <C-n>/<C-p> (preset), move with
+			-- <Down>/<Up> and <C-j>/<C-k>. With the menu closed, <Down>/<Up> still walk
+			-- the command history.
+			local function cmdline_move(dir)
+				return {
+					c = function(fallback)
+						if cmp.visible() then
+							if dir > 0 then cmp.select_next_item() else cmp.select_prev_item() end
+						else
+							fallback()
+						end
+					end,
+				}
+			end
+			local cmdline_mapping = cmp.mapping.preset.cmdline({
+				["<Down>"] = cmdline_move(1),
+				["<Up>"] = cmdline_move(-1),
+				["<C-j>"] = cmdline_move(1),
+				["<C-k>"] = cmdline_move(-1),
+			})
+
 			cmp.setup.cmdline('/', {
-				mapping = cmp.mapping.preset.cmdline(),
+				mapping = cmdline_mapping,
 				sources = {
 					{ name = 'buffer' },
 				}
 			})
 
 			cmp.setup.cmdline(':', {
-				mapping = cmp.mapping.preset.cmdline(),
+				mapping = cmdline_mapping,
 				sources = cmp.config.sources({
 					{ name = 'path' },
 					{

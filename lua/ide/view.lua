@@ -274,6 +274,33 @@ function M.claim(name)
 	end
 end
 
+--- Name of the sidebar shown in the current tab: "tree", a panel name, or nil.
+function M.active_sidebar()
+	for _, w in ipairs(api.nvim_tabpage_list_wins(0)) do
+		if is_tree_win(w) then
+			return "tree"
+		end
+		local name = vim.w[w].ide_panel
+		if name and panels[name] then -- skips helper windows such as the SCM message box
+			return name
+		end
+	end
+end
+
+--- Close nvim-tree and every IDE panel (used before saving a session).
+function M.close_all()
+	for _, p in pairs(panels) do
+		pcall(function()
+			p:close()
+		end)
+	end
+	if package.loaded["nvim-tree"] then
+		pcall(function()
+			require("nvim-tree.api").tree.close_in_all_tabs()
+		end)
+	end
+end
+
 function M.is_panel_win(w)
 	return vim.w[w].ide_panel ~= nil
 end

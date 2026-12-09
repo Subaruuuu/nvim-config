@@ -100,6 +100,23 @@ lazy.nvim's `import` only picks up `*.lua` directly inside the imported director
 plus subdirectories that contain an `init.lua`, so keep helper modules out of
 `lua/plugins/` (they go in `lua/configs/`).
 
+### Sessions, terminal, command line (terminal only)
+
+- **Sessions** (`lua/configs/session.lua`, persistence.nvim): `nvim` or `nvim .` in a
+  project restores its last buffers, splits, cursor positions and sidebar
+  (nvim-tree / Source Control / Run and Debug). `nvim file` opens just the file.
+  `<leader>qs` restore this dir, `<leader>ql` restore last, `<leader>qd` don't save.
+- **Terminal panel** like VSCode: `` Ctrl+` `` / `Cmd+J` / `<C-\>` toggle a full-width
+  terminal at the bottom (hidden -> open, shown -> focus, focused -> hide).
+  `` Ctrl+` `` and `Cmd+J` need a terminal that reports them (kitty keyboard
+  protocol, e.g. Ghostty, kitty, WezTerm; iTerm2: *Report keys using CSI u*);
+  `<C-\>` works everywhere. In the terminal, `<C-x>` = normal mode, then
+  `<C-h/j/k/l>` or any `<leader>` key.
+- **Command-line menu**: `<Tab>`/`<S-Tab>`, `<C-n>`/`<C-p>`, `<Down>`/`<Up>`,
+  `<C-j>`/`<C-k>`.
+- **`jk`** leaves insert mode. Under VSCode add to settings.json:
+  `"vscode-neovim.compositeKeys": { "jk": { "command": "vscode-neovim.escape" } }`.
+
 ### IDE layer (terminal only)
 
 One sidebar at a time, like VSCode's activity bar: nvim-tree (`<C-n>`),
