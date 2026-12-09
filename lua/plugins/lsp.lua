@@ -1,9 +1,9 @@
 return {
 	{
 		"mason-org/mason-lspconfig.nvim",
-		cmd = { "Mason", "Neoconf" },
+		cmd = { "Mason" },
 		-- Same trigger as NvChad's own nvim-lspconfig spec. Loading this plugin chain
-		-- (mason, lspconfig, neoconf, ...) from inside BufReadPost aborted the rest of
+		-- (mason, lspconfig, lazydev, ...) from inside BufReadPost aborted the rest of
 		-- that event in the TUI, so the first file opened after startup got no
 		-- filetype (no highlighting, empty 'commentstring'). FilePost fires once the
 		-- file has been read; LSP still attaches to it (vim.lsp.enable re-runs FileType).
@@ -11,12 +11,10 @@ return {
 		dependencies = {
 			"mason-org/mason.nvim",
 			"neovim/nvim-lspconfig",
-			"folke/neoconf.nvim",
 			"folke/lazydev.nvim",
 			"hrsh7th/cmp-nvim-lsp",
 		},
 		config = function()
-			require("neoconf").setup()
 			-- mason.setup() is done by NvChad's mason spec (with its UI opts).
 
 			-- mason-lspcofig 2025/05/06 breaking change deprecated "handlers" and "setup_handlers"
@@ -53,7 +51,7 @@ return {
 					-- gd / gD / <leader>ra(rename) come from NvChad's LspAttach (NvChad keys win).
 					map("n", "gi", require "telescope.builtin".lsp_implementations, opts "Go to implementation")
 					map("n", "gr", require "telescope.builtin".lsp_references, opts "Go to references")
-					map("n", "K", vim.lsp.buf.hover, opts "Hover info")
+					-- K (hover) is a Neovim default since 0.10.
 					map("n", "<leader>da", require "telescope.builtin".diagnostics, opts "Diagnostics")
 					-- <leader>rn is NvChad's "toggle relative number"; rename is <leader>ra.
 					map("n", "<leader>ca", vim.lsp.buf.code_action, opts "Code action")

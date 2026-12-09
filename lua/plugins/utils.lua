@@ -1,15 +1,8 @@
 -- Terminal-only utilities. Anything that also works under VSCode
 -- (flash, accelerated-jk, autopairs, lastplace, mini.*) lives in `lua/common/plugins/`.
 return {
-	{
-		"akinsho/toggleterm.nvim",
-		version = "*",
-		opts = {
-			-- direction = "horizontal",
-			direction = "float",
-			open_mapping = [[<C-\>]],
-		},
-	},
+	-- toggleterm.nvim removed: NvChad's terminal covers it
+	-- (<A-i> float, <A-h> horizontal, <A-v> vertical, <leader>pt pick).
 	{
 		"folke/persistence.nvim",
 		config = function()
@@ -42,11 +35,7 @@ return {
 			filters = { git_ignored = false },
 		},
 	},
-	{
-		"folke/which-key.nvim",
-		event = "VeryLazy",
-		config = true,
-	},
+	-- which-key.nvim: NvChad ships it (loads on <leader>, g, c, v, ...).
 	-- 以下有需要開啟多 window split 再用
 	{
 		"s1n7ax/nvim-window-picker",

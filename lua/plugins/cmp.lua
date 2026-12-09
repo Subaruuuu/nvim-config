@@ -25,7 +25,7 @@ return {
 				return col ~= 0 and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match("%s") == nil
 			end
 
-			require("luasnip.loaders.from_vscode").lazy_load() -- loads vscode style snippets from installed plugins (e.g. friendly-snippets)
+			-- friendly-snippets are loaded by NvChad's LuaSnip config (nvchad.configs.luasnip).
 
 			dofile(vim.fn.stdpath("config") .. "/lua/snippets/javascript.lua") -- load custom snippets
 
@@ -38,6 +38,7 @@ return {
 					{ name = "path" },
 					{ name = "luasnip" },
 					{ name = "buffer" },
+					{ name = "nvim_lua" }, -- vim.* API completion; NvChad installs cmp-nvim-lua
 				},
 				mapping = cmp.mapping.preset.insert({
 					["<Tab>"] = cmp.mapping(function(fallback)

@@ -26,9 +26,6 @@ return {
 		event = "VeryLazy",
 		config = true,
 	},
-	{
-		"echasnovski/mini.comment",
-		event = "VeryLazy",
-		config = true,
-	},
+	-- mini.comment removed: Neovim 0.10+ has `gc`/`gcc` built in (NvChad's
+	-- <leader>/ uses it), and vscode-neovim maps `gc` to VSCode's own comment.
 }
