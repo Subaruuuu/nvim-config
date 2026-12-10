@@ -5,6 +5,7 @@
 --   * Debug Console            nvim-dap's REPL at the bottom
 --   * VSCode keys              F5 F6 F9 F10 F11 ⇧F5 ⇧F11 ⇧⌘F5
 --   * .vscode/launch.json      read automatically (same file VSCode uses)
+--   * JavaScript Debug Terminal  <leader>dt / :IdeJsDebugTerminal
 --
 -- Starting a session switches to the debug layout, exactly like VSCode does.
 local api = vim.api
@@ -54,6 +55,66 @@ function M.continue()
 	else
 		configs.start(api.nvim_get_current_buf())
 	end
+end
+
+-- ── JavaScript Debug Terminal ──────────────────────────────────────────────
+-- Like VSCode's "JavaScript Debug Terminal": a shell where every node process
+-- (node app.js, npm run dev, npx jest, ...) attaches to the debugger by itself.
+-- js-debug's standalone server has no "node-terminal" type, so this launches
+-- the shell itself through js-debug with console = "integratedTerminal": the
+-- shell gets js-debug's bootloader in NODE_OPTIONS, and each node started in it
+-- shows up as a child session (breakpoints, panel, toolbar as usual).
+M.JS_TERMINAL = "JavaScript Debug Terminal"
+
+function M.js_terminal_config()
+	return {
+		type = "pwa-node",
+		request = "launch",
+		name = M.JS_TERMINAL,
+		runtimeExecutable = vim.o.shell,
+		runtimeArgs = {},
+		console = "integratedTerminal",
+		cwd = "${workspaceFolder}",
+		sourceMaps = true,
+		skipFiles = { "<node_internals>/**" },
+		-- don't read source maps of npm / node_modules (noise, slow), like VSCode
+		resolveSourceMapLocations = { "${workspaceFolder}/**", "!**/node_modules/**" },
+	}
+end
+
+local function js_terminal_buf()
+	for _, b in ipairs(api.nvim_list_bufs()) do
+		if vim.bo[b].buftype == "terminal" and api.nvim_buf_get_name(b):find(M.JS_TERMINAL, 1, true) then
+			local job = vim.b[b].terminal_job_id
+			if job and vim.fn.jobwait({ job }, 0)[1] == -1 then -- still running
+				return b
+			end
+		end
+	end
+end
+
+--- Open (or focus) the JavaScript Debug Terminal, in insert mode.
+function M.js_debug_terminal()
+	M.setup()
+	local b = js_terminal_buf()
+	if not b then
+		require("dap").run(M.js_terminal_config(), { new = true })
+		vim.wait(5000, function()
+			b = js_terminal_buf()
+			return b ~= nil
+		end, 50)
+	end
+	if not b then
+		return vim.notify("JavaScript Debug Terminal did not start (see :DapShowLog)", vim.log.levels.ERROR)
+	end
+	local w = vim.fn.win_findbuf(b)[1]
+	if not w then
+		vim.cmd("botright " .. M.opts.console_height .. "split")
+		w = api.nvim_get_current_win()
+		api.nvim_win_set_buf(w, b)
+	end
+	api.nvim_set_current_win(w)
+	vim.cmd.startinsert()
 end
 
 local function visual_text()
@@ -128,6 +189,9 @@ function M.setup()
 		return c
 	end
 
+	-- integratedTerminal (debug terminal, launch.json "console") opens at the bottom
+	dap.defaults.fallback.terminal_win_cmd = "botright " .. M.opts.console_height .. "new"
+
 	-- ── keys ──────────────────────────────────────────────────────────────
 	local function map(lhs, fn, desc, mode)
 		vim.keymap.set(mode or "n", lhs, fn, { desc = "debug: " .. desc })
@@ -167,6 +231,7 @@ function M.setup()
 		end)
 	end), "conditional breakpoint")
 	map("<leader>dC", dap.run_to_cursor, "run to cursor")
+	map("<leader>dt", M.js_debug_terminal, "JavaScript Debug Terminal")
 	map("<leader>dx", dap.terminate, "stop")
 	map("<leader>dw", function()
 		panel.add_watch(vim.fn.expand("<cexpr>"))
@@ -181,6 +246,7 @@ function M.setup()
 		require("dapui").toggle()
 	end, "toggle nvim-dap-ui (classic)")
 
+	api.nvim_create_user_command("IdeJsDebugTerminal", M.js_debug_terminal, { desc = M.JS_TERMINAL })
 	api.nvim_create_user_command("IdeLaunchJson", configs.edit_launch_json, { desc = "Open/create .vscode/launch.json" })
 end
 

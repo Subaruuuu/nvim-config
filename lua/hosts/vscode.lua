@@ -37,3 +37,4 @@ map("n", "<leader>db", function() vscode.action("editor.debug.action.toggleBreak
 map("n", "<leader>dc", function() vscode.action("editor.debug.action.conditionalBreakpoint") end)
 map("n", "<leader>dw", function() vscode.action("editor.debug.action.selectionToWatch") end)
 map("n", "<leader>dC", function() vscode.action("editor.debug.action.runToCursor") end)
+map("n", "<leader>dt", function() vscode.action("extension.js-debug.createDebuggerTerminal") end)

@@ -86,6 +86,8 @@ return {
 						sourceMaps = true,
 						skipFiles = { "<node_internals>/**" },
 					},
+					-- shell where every node process attaches (see lua/ide/debug/init.lua)
+					require("ide.debug").js_terminal_config(),
 					{
 						type = "pwa-node",
 						name = "Attach to process",
