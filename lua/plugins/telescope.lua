@@ -1,5 +1,8 @@
 return {
 	'nvim-telescope/telescope.nvim',
+	-- NvChad's spec only loads telescope on `:Telescope`; your keymaps below live
+	-- in `config`, so load it eagerly enough for them to exist from the start.
+	event = "VeryLazy",
 	dependencies = {
 		'nvim-lua/plenary.nvim',
 		{
@@ -7,8 +10,10 @@ return {
 			build = 'make',
 		},
 	},
-	config = function ()
-		require('telescope').setup({
+	-- `opts` already holds NvChad's telescope config (layout, icons, base46
+	-- highlights); yours is merged on top.
+	config = function (_, opts)
+		opts = vim.tbl_deep_extend("force", opts or {}, {
 			extensions = {
 				fzf = {
 					fuzzy = true, -- false will only do exact matching
@@ -19,7 +24,14 @@ return {
 			}
 		})
 
-		require('telescope').load_extension('fzf')
+		local telescope = require('telescope')
+		telescope.setup(opts)
+
+		telescope.load_extension('fzf')
+		-- NvChad's own pickers: `themes` (<leader>th) and `terms` (<leader>pt)
+		for _, ext in ipairs(opts.extensions_list or {}) do
+			pcall(telescope.load_extension, ext)
+		end
 
 		local builtin = require('telescope.builtin')
 
@@ -28,12 +40,7 @@ return {
 		vim.keymap.set('n', '<leader>fb', builtin.buffers, { desc = 'buffers' })
 		vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'help tags' })
 		vim.keymap.set('n', '<leader>?', builtin.oldfiles, { desc = '[?] Find recently opened files' })
-		vim.keymap.set('n', '<leader>/', function ()
-			-- you can pass additional configuration to telescope to change theme, layout, etc.
-			require('telescope.builtin').current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
-				winblend = 10,
-				previewer = false,
-			})
-		end, { desc = '[/] Fuzzily search in current buffer' })
+		-- `<leader>/` (fuzzy find in current buffer) is NvChad's toggle-comment now.
+		-- NvChad's `<leader>fz` does the same fuzzy find.
 	end
 }

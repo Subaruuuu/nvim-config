@@ -6,7 +6,6 @@ return {
 			"mfussenegger/nvim-dap",
 			"theHamsta/nvim-dap-virtual-text",
 			"nvim-neotest/nvim-nio",
-			"nvim-telescope/telescope-dap.nvim",
 			{
 				-- mason-lspconfig only ensures LSP servers; DAP adapters need this.
 				-- `handlers` is deliberately omitted so this plugin installs the
@@ -18,10 +17,8 @@ return {
 			},
 		},
 		config = function()
-			vim.keymap.set('n', '<F5>', function() require 'telescope'.extensions.dap.configurations {} end)
-			vim.keymap.set('n', '<F10>', function() require('dap').step_over() end)
-			vim.keymap.set('n', '<F11>', function() require('dap').step_into() end)
-			vim.keymap.set('n', '<F12>', function() require('dap').step_out() end)
+			-- F5/F6/F9/F10/F11/F12 and Shift/Ctrl variants are VSCode-style now and
+			-- live in lua/ide/debug/init.lua. F5 = start (pick config) / continue.
 			vim.keymap.set('n', '<Leader>db', function() require('dap').toggle_breakpoint() end)
 			vim.keymap.set('n', '<Leader>dB', function() require('dap').set_breakpoint() end)
 			vim.keymap.set('n', '<Leader>dL',
@@ -38,10 +35,8 @@ return {
 				local widgets = require('dap.ui.widgets')
 				widgets.centered_float(widgets.frames)
 			end)
-			vim.keymap.set('n', '<Leader>ds', function()
-				local widgets = require('dap.ui.widgets')
-				widgets.centered_float(widgets.scopes)
-			end)
+			-- <Leader>ds is NvChad's "diagnostic loclist" (NvChad keys win); scopes are
+			-- always visible in the Run and Debug panel (<leader>dd) instead.
 
 			local dap, dapui = require("dap"), require("dapui")
 			require("nvim-dap-virtual-text").setup()
@@ -49,15 +44,8 @@ return {
 
 			-- dap.set_log_level("TRACE")
 
-			dap.listeners.after.event_initialized["dapui_config"] = function()
-				dapui.open()
-			end
-			dap.listeners.before.event_terminated["dapui_config"] = function()
-				dapui.close()
-			end
-			dap.listeners.before.event_exited["dapui_config"] = function()
-				dapui.close()
-			end
+			-- nvim-dap-ui no longer opens by itself: the VSCode-like layout in lua/ide/debug
+			-- takes over. dap-ui is still installed -- toggle it with <leader>du.
 
 			-- ╭──────────────────────────────────────────────────────────╮
 			-- │ Icons                                                    │
@@ -98,6 +86,8 @@ return {
 						sourceMaps = true,
 						skipFiles = { "<node_internals>/**" },
 					},
+					-- shell where every node process attaches (see lua/ide/debug/init.lua)
+					require("ide.debug").js_terminal_config(),
 					{
 						type = "pwa-node",
 						name = "Attach to process",
@@ -110,37 +100,12 @@ return {
 				}
 			end
 
-			local custom = require("plugins.nvim.dap.custom")
+			local custom = require("configs.dap")
 
 			vim.api.nvim_create_user_command("DapAutoAttach", custom.auto_attach_node_process, {})
 
-			-- below attach way is deprecated, don't use it
-			local Terminal  = require('toggleterm.terminal').Terminal
-
-			vim.api.nvim_create_user_command("DebugNode", function(opts)
-				local raw = opts.args ~= "" and opts.args or "./index.js"
-
-				local node_cmd = "node --inspect " .. raw
-
-				-- Open a new toggleterm and run the command
-				local term = Terminal:new({
-					cmd = node_cmd,
-					direction = "tab",
-					close_on_exit = false,
-					start_in_insert = true,
-				})
-
-				term:toggle()
-
-				vim.defer_fn(function()
-					-- require("dap").continue()
-					require('telescope').extensions.dap.configurations({})
-				end, 1500)
-
-				end, {
-				nargs = "*", -- now supports multiple words like "--watch file.js"
-				complete = "file",
-			})
+			-- VSCode-like Run and Debug view, toolbar, console and keys.
+			require("ide.debug").setup()
 		end
 	},
 }

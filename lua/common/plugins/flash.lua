@@ -1,6 +1,6 @@
 -- Loaded in both terminal Neovim and VSCode.
 -- `S` / `R` use flash's treesitter modes, which need a parser for the current
--- filetype -- see `plugins/common/treesitter.lua`, which is why treesitter is
+-- filetype -- see `lua/common/plugins/treesitter.lua`, which is why treesitter is
 -- installed under VSCode too (parsers only, highlighting stays off).
 return {
 	{

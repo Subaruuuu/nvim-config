@@ -126,7 +126,7 @@ return {
 			end
 
 			-- NOTE: function objects are on `am`/`im`, not `af`/`if`. mini.ai
-			-- (plugins/common/editing.lua) already owns `af`/`if` for *function
+			-- (lua/common/plugins/editing.lua) already owns `af`/`if` for *function
 			-- calls*; mapping both means whichever configures last silently wins.
 			local map = vim.keymap.set
 			map({ "x", "o" }, "am", textobj("@function.outer"), { desc = "a function" })

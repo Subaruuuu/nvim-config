@@ -1,20 +1,21 @@
 return {
 	{
 		"mason-org/mason-lspconfig.nvim",
-		cmd = { "Mason", "Neoconf" },
-		event = { "BufReadPost", "BufNewFile" },
+		cmd = { "Mason" },
+		-- Same trigger as NvChad's own nvim-lspconfig spec. Loading this plugin chain
+		-- (mason, lspconfig, lazydev, ...) from inside BufReadPost aborted the rest of
+		-- that event in the TUI, so the first file opened after startup got no
+		-- filetype (no highlighting, empty 'commentstring'). FilePost fires once the
+		-- file has been read; LSP still attaches to it (vim.lsp.enable re-runs FileType).
+		event = "User FilePost",
 		dependencies = {
 			"mason-org/mason.nvim",
 			"neovim/nvim-lspconfig",
-			"folke/neoconf.nvim",
 			"folke/lazydev.nvim",
-			"j-hui/fidget.nvim",
 			"hrsh7th/cmp-nvim-lsp",
 		},
 		config = function()
-			require("neoconf").setup()
-			require("fidget").setup()
-			require("mason").setup()
+			-- mason.setup() is done by NvChad's mason spec (with its UI opts).
 
 			-- mason-lspcofig 2025/05/06 breaking change deprecated "handlers" and "setup_handlers"
 			-- use native "vim.lsp.config()" API or "automatic_enable" instead
@@ -47,13 +48,18 @@ return {
 					local map = vim.keymap.set
 					-- map("n", "gd", vim.lsp.buf.definition, opts "Go to definition")
 					-- map("n", "gi", vim.lsp.buf.implementation, opts "Go to implementation")
-					map("n", "gd", require "telescope.builtin".lsp_definitions, opts "Go to definition")
-					map("n", "gD", vim.lsp.buf.declaration, opts "Go to declaration")
+					-- Same keys as NvChad (gd / gD / <leader>D), but one distinct result jumps
+					-- and several open a telescope picker instead of the bottom quickfix
+					-- "LSP locations" window (lua/configs/lsp.lua). <leader>ra = rename (NvChad).
+					local lsp_goto = require("configs.lsp")
+					map("n", "gd", lsp_goto.definition, opts "Go to definition")
+					map("n", "gD", lsp_goto.declaration, opts "Go to declaration")
+					map("n", "<leader>D", lsp_goto.type_definition, opts "Go to type definition")
 					map("n", "gi", require "telescope.builtin".lsp_implementations, opts "Go to implementation")
 					map("n", "gr", require "telescope.builtin".lsp_references, opts "Go to references")
-					map("n", "K", vim.lsp.buf.hover, opts "Hover info")
+					-- K (hover) is a Neovim default since 0.10.
 					map("n", "<leader>da", require "telescope.builtin".diagnostics, opts "Diagnostics")
-					map("n", "<leader>rn", vim.lsp.buf.rename, opts "Rename")
+					-- <leader>rn is NvChad's "toggle relative number"; rename is <leader>ra.
 					map("n", "<leader>ca", vim.lsp.buf.code_action, opts "Code action")
 					map("n", "<leader>cf", function()
 						vim.lsp.buf.format { async = true }
