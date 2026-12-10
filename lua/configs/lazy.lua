@@ -17,10 +17,10 @@ local M = {
 if not is_vscode then
   M.ui = {
     icons = {
-      ft = "",
+      ft = "󰈔",
       lazy = "󰂠 ",
-      loaded = "",
-      not_loaded = "",
+      loaded = "󰄳",
+      not_loaded = "󰄰",
     },
   }
 

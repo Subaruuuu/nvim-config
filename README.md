@@ -160,6 +160,12 @@ panel for all its keys.
 - **JavaScript Debug Terminal** -- `<leader>dt` / `:IdeJsDebugTerminal` (also in the
   `F5` list): a shell where every node process (`node app.js`, `npm run dev`,
   `npx jest`) attaches by itself, like VSCode's; `exit` ends it. Same key in VSCode.
+  The toolbar acts on the program running in it: Stop (`⇧F5`, `<leader>dx`) ends
+  the program (also while paused) and keeps the shell, Disconnect detaches and
+  leaves it running. `<C-x>` leaves terminal mode (`<C-\>` is the Cmd+J terminal).
+- Debug Console (`<leader>dr`): type an expression on the `dap>` line, `<CR>` to
+  evaluate; completion (variables, functions, `process.env.…`) comes from the
+  debugger (cmp-dap)
 - keys: `F5` start/continue, `F6` pause, `⇧F5` stop, `F9` breakpoint, `F10` over,
   `F11` into, `⇧F11`/`F12` out, `<leader>dc` conditional bp, `<leader>dw` add to watch,
   `<leader>dC` run to cursor, `<leader>du` classic nvim-dap-ui

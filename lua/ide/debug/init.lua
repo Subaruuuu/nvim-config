@@ -111,6 +111,47 @@ function M.js_debug_terminal()
 	vim.cmd.startinsert()
 end
 
+-- ── Stop / Disconnect, VSCode semantics ────────────────────────────────────
+-- A node process started in the debug terminal is a child session named
+-- "server.js [1234]". js-debug's standalone server only *detaches* when such
+-- a child is terminated (the process keeps running), and terminating the
+-- parent kills the whole shell. So Stop kills that process itself.
+
+--- pid of a debug-terminal child session, if `s` is one
+function M.child_pid(s)
+	if s and s.parent then
+		return tonumber(((s.config or {}).name or ""):match("%[(%d+)%]%s*$"))
+	end
+end
+
+--- Is `s` the JavaScript Debug Terminal's own (shell) session?
+function M.is_terminal_session(s)
+	return s ~= nil and s.parent == nil and (s.config or {}).name == M.JS_TERMINAL
+end
+
+--- Stop (⇧F5): end the debugged program.
+function M.stop()
+	local dap = require("dap")
+	local s = dap.session()
+	local pid = M.child_pid(s)
+	if pid then
+		local uv = vim.uv
+		uv.kill(pid, "sigterm") -- works while paused too (default action, no JS runs)
+		vim.defer_fn(function()
+			if uv.kill(pid, 0) == 0 then
+				uv.kill(pid, "sigkill")
+			end
+		end, 3000)
+		return
+	end
+	dap.terminate()
+end
+
+--- Disconnect: detach the debugger, leave the program running.
+function M.disconnect()
+	require("dap").disconnect({ terminateDebuggee = false })
+end
+
 local function visual_text()
 	local s, e = vim.fn.getpos("v"), vim.fn.getpos(".")
 	local lines = vim.fn.getregion(s, e, { type = vim.fn.mode() })
@@ -130,6 +171,11 @@ function M.setup()
 	-- ── session events → views ────────────────────────────────────────────
 	local L = dap.listeners
 	L.after.event_initialized["ide"] = function(session)
+		-- a program started in the debug terminal: it is what the toolbar, F-keys
+		-- and Stop act on (not the shell around it), like VSCode
+		if session.parent and dap.session() ~= session then
+			dap.set_session(session)
+		end
 		panel.on_session_start(session)
 		vim.schedule(M.open_layout)
 	end
@@ -148,6 +194,11 @@ function M.setup()
 	end
 	local function ended()
 		vim.schedule(function()
+			-- a debug-terminal program ended while focused: back to a live session
+			local cur = dap.session()
+			if cur and cur.closed then
+				dap.set_session(nil)
+			end
 			if dap.session() then
 				return refresh() -- a parent/child session is still alive
 			end
@@ -207,7 +258,7 @@ function M.setup()
 	map("<F11>", dap.step_into, "step into")
 	map("<F12>", dap.step_out, "step out")
 	for _, lhs in ipairs({ "<S-F5>", "<F17>" }) do
-		map(lhs, dap.terminate, "stop")
+		map(lhs, M.stop, "stop")
 	end
 	for _, lhs in ipairs({ "<S-F11>", "<F23>" }) do
 		map(lhs, dap.step_out, "step out")
@@ -230,8 +281,9 @@ function M.setup()
 	map("<leader>dt", M.js_debug_terminal, "JavaScript Debug Terminal")
 	map("<leader>dr", function()
 		bottom.show("console", { focus = true })
+		vim.cmd("startinsert!")
 	end, "Debug Console")
-	map("<leader>dx", dap.terminate, "stop")
+	map("<leader>dx", M.stop, "stop")
 	map("<leader>dw", function()
 		panel.add_watch(vim.fn.expand("<cexpr>"))
 		panel.panel:open()

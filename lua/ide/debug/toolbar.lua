@@ -10,17 +10,27 @@ local spans = {}
 
 local function buttons()
 	local dap = require("dap")
+	local ide = require("ide.debug")
 	local s = dap.session()
 	local paused = s and s.stopped_thread_id ~= nil
-	return {
-		paused and { icon = "", hl = "IdeToolbarGo", tip = "Continue F5", fn = dap.continue }
-			or { icon = "", hl = "IdeToolbarIcon", tip = "Pause F6", fn = dap.pause },
+	local list = {
+		paused and { icon = "󰐊", hl = "IdeToolbarGo", tip = "Continue F5", fn = dap.continue }
+			or { icon = "󰏤", hl = "IdeToolbarIcon", tip = "Pause F6", fn = dap.pause },
 		{ icon = "󰆷", hl = "IdeToolbarIcon", tip = "Step Over F10", fn = dap.step_over },
 		{ icon = "󰆹", hl = "IdeToolbarIcon", tip = "Step Into F11", fn = dap.step_into },
 		{ icon = "󰆸", hl = "IdeToolbarIcon", tip = "Step Out ⇧F11", fn = dap.step_out },
-		{ icon = "", hl = "IdeToolbarGo", tip = "Restart ⇧⌘F5", fn = dap.restart },
-		{ icon = "", hl = "IdeToolbarStop", tip = "Stop ⇧F5", fn = dap.terminate },
 	}
+	-- restart: whole launches only (a program started in the debug terminal is
+	-- restarted by running it again there)
+	if s and not s.parent then
+		list[#list + 1] = { icon = "󰜉", hl = "IdeToolbarGo", tip = "Restart ⇧⌘F5", fn = dap.restart }
+	end
+	-- disconnect: attach sessions and debug-terminal programs, like VSCode
+	if s and (s.parent or (s.config or {}).request == "attach") then
+		list[#list + 1] = { icon = "󰚦", hl = "IdeToolbarIcon", tip = "Disconnect", fn = ide.disconnect }
+	end
+	list[#list + 1] = { icon = "󰓛", hl = "IdeToolbarStop", tip = "Stop ⇧F5", fn = ide.stop }
+	return list
 end
 
 local function click()
@@ -51,7 +61,10 @@ end
 
 function M.update()
 	local dap = require("dap")
-	if not dap.session() then
+	local s = dap.session()
+	-- only the debug terminal's shell is left (no program running in it):
+	-- nothing to step or stop, like VSCode
+	if not s or s.closed or require("ide.debug").is_terminal_session(s) then
 		return M.hide()
 	end
 	local b = ensure_buf()

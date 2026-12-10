@@ -2,7 +2,7 @@ return {
 	{
 		"hrsh7th/nvim-cmp",
 		-- CmdlineEnter: the `:` / `/` completion menu below must exist even before any file is opened.
-		event = { "BufReadPost", "BufNewFile", "CmdlineEnter" },
+		event = { "BufReadPost", "BufNewFile", "CmdlineEnter", "InsertEnter" },
 		dependencies = {
 			"hrsh7th/cmp-nvim-lsp",
 			-- "hrsh7th/cmp-nvim-lua",
@@ -10,6 +10,9 @@ return {
 			"hrsh7th/cmp-cmdline",
 			"hrsh7th/cmp-path",
 			"saadparwaiz1/cmp_luasnip",
+			-- Debug Console completion (variables, functions, process.env...) from
+			-- the running debugger, like VSCode's console input
+			"rcarriga/cmp-dap",
 			{
 				"L3MON4D3/LuaSnip",
 				dependencies = {
@@ -80,7 +83,17 @@ return {
 			local merged = vim.tbl_deep_extend("force", opts or {}, user)
 			-- Lists are merged index by index by tbl_deep_extend; keep your source list as-is.
 			merged.sources = user.sources
+			-- cmp is off in prompt buffers by default; the Debug Console is one
+			merged.enabled = function()
+				if vim.fn.reg_recording() ~= "" or vim.fn.reg_executing() ~= "" then
+					return false
+				end
+				return vim.bo.buftype ~= "prompt" or require("cmp_dap").is_dap_buffer()
+			end
 			cmp.setup(merged)
+			cmp.setup.filetype({ "dap-repl", "dapui_watches", "dapui_hover" }, {
+				sources = { { name = "dap" } },
+			})
 
 			-- Command-line menu: besides <Tab>/<S-Tab> and <C-n>/<C-p> (preset), move with
 			-- <Down>/<Up> and <C-j>/<C-k>. With the menu closed, <Down>/<Up> still walk

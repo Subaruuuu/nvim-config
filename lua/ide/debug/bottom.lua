@@ -178,16 +178,30 @@ function M.cycle(delta)
 		end
 	end
 	local nxt = tabs[(idx - 1 + delta) % #tabs + 1]
-	M.show(nxt.key, { focus = api.nvim_get_current_win() == w })
+	local focused = api.nvim_get_current_win() == w
+	M.show(nxt.key, { focus = focused })
+	if focused then
+		start_typing(w)
+	end
+end
+
+--- Focused tab: type right away (shell prompt / console input line).
+local function start_typing(w)
+	if api.nvim_get_current_win() ~= w then
+		return
+	end
+	local b = api.nvim_win_get_buf(w)
+	if vim.bo[b].filetype == "dap-repl" then
+		vim.cmd("startinsert!") -- end of the "dap> " input line
+	else
+		vim.cmd.startinsert()
+	end
 end
 
 function M.click(i)
 	local t = M.tabs()[i]
 	if t then
-		M.show(t.key, { focus = true })
-		if t.key ~= CONSOLE then
-			vim.cmd.startinsert()
-		end
+		start_typing(M.show(t.key, { focus = true }))
 	end
 end
 
