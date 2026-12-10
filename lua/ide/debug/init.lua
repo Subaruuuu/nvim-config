@@ -2,7 +2,7 @@
 --
 --   * "Run and Debug" sidebar  (panel.lua)   <leader>dd / :IdeDebug
 --   * floating toolbar         (toolbar.lua) shown while a session runs
---   * Debug Console            nvim-dap's REPL at the bottom
+--   * bottom panel with tabs   (bottom.lua) DEBUG CONSOLE │ debug terminals
 --   * VSCode keys              F5 F6 F9 F10 F11 ⇧F5 ⇧F11 ⇧⌘F5
 --   * .vscode/launch.json      read automatically (same file VSCode uses)
 --   * JavaScript Debug Terminal  <leader>dt / :IdeJsDebugTerminal
@@ -16,6 +16,7 @@ local did_setup = false
 local panel = require("ide.debug.panel")
 local toolbar = require("ide.debug.toolbar")
 local configs = require("ide.debug.configs")
+local bottom = require("ide.debug.bottom")
 
 M.opts = {
 	console_height = 12,
@@ -32,10 +33,7 @@ end
 function M.open_layout()
 	local cur = api.nvim_get_current_win()
 	panel.panel:open()
-	local ok, repl = pcall(require, "dap.repl")
-	if ok then
-		pcall(repl.open, { height = M.opts.console_height }, "botright split")
-	end
+	bottom.ensure() -- console tab, or keep the tab already shown
 	if api.nvim_win_is_valid(cur) then
 		api.nvim_set_current_win(cur)
 	end
@@ -72,7 +70,9 @@ function M.js_terminal_config()
 		request = "launch",
 		name = M.JS_TERMINAL,
 		runtimeExecutable = vim.o.shell,
-		runtimeArgs = {},
+		-- "-i": same interactive shell, but argv ~= 'shell' so Neovim's default
+		-- TermClose handler doesn't wipe the buffer (and the bottom panel) on exit
+		runtimeArgs = { "-i" },
 		console = "integratedTerminal",
 		cwd = "${workspaceFolder}",
 		sourceMaps = true,
@@ -107,13 +107,7 @@ function M.js_debug_terminal()
 	if not b then
 		return vim.notify("JavaScript Debug Terminal did not start (see :DapShowLog)", vim.log.levels.ERROR)
 	end
-	local w = vim.fn.win_findbuf(b)[1]
-	if not w then
-		vim.cmd("botright " .. M.opts.console_height .. "split")
-		w = api.nvim_get_current_win()
-		api.nvim_win_set_buf(w, b)
-	end
-	api.nvim_set_current_win(w)
+	bottom.show(b, { focus = true })
 	vim.cmd.startinsert()
 end
 
@@ -159,8 +153,9 @@ function M.setup()
 			end
 			toolbar.hide()
 			if M.opts.close_console_on_exit then
-				pcall(require("dap.repl").close)
+				bottom.close()
 			end
+			bottom.refresh()
 			panel.panel:schedule_render()
 		end)
 	end
@@ -189,8 +184,9 @@ function M.setup()
 		return c
 	end
 
-	-- integratedTerminal (debug terminal, launch.json "console") opens at the bottom
-	dap.defaults.fallback.terminal_win_cmd = "botright " .. M.opts.console_height .. "new"
+	-- Debug Console + session terminals as tabs of one bottom panel; code opens
+	-- in an editor window when stopping (bottom.lua)
+	bottom.setup({ height = M.opts.console_height })
 
 	-- ── keys ──────────────────────────────────────────────────────────────
 	local function map(lhs, fn, desc, mode)
@@ -232,6 +228,9 @@ function M.setup()
 	end), "conditional breakpoint")
 	map("<leader>dC", dap.run_to_cursor, "run to cursor")
 	map("<leader>dt", M.js_debug_terminal, "JavaScript Debug Terminal")
+	map("<leader>dr", function()
+		bottom.show("console", { focus = true })
+	end, "Debug Console")
 	map("<leader>dx", dap.terminate, "stop")
 	map("<leader>dw", function()
 		panel.add_watch(vim.fn.expand("<cexpr>"))

@@ -153,7 +153,10 @@ panel for all its keys.
 - VARIABLES (expand objects, changed values highlighted, `e` set value),
   WATCH (`a` add, persisted per project), CALL STACK (`<CR>` switches frame),
   BREAKPOINTS (exception filters, conditions, `D` clear all)
-- floating toolbar (mouse clickable) and the Debug Console at the bottom
+- floating toolbar (mouse clickable) and a bottom panel with tabs
+  `DEBUG CONSOLE │ JAVASCRIPT DEBUG TERMINAL` (click, or `<Tab>`/`<S-Tab>` in normal
+  mode; `<leader>dr` console, `<leader>dt` terminal). Stopping at a breakpoint opens
+  the code in an editor window, never in the panel.
 - **JavaScript Debug Terminal** -- `<leader>dt` / `:IdeJsDebugTerminal` (also in the
   `F5` list): a shell where every node process (`node app.js`, `npm run dev`,
   `npx jest`) attaches by itself, like VSCode's; `exit` ends it. Same key in VSCode.
